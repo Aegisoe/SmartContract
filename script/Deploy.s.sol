@@ -26,14 +26,10 @@ contract DeployAegisoe is Script {
         console.log("\n=== NEXT STEPS ===");
         console.log("1. Set CONTRACT_ADDRESS in .env:");
         console.log("   CONTRACT_ADDRESS=", address(registry));
-        console.log(
-            "2. Send contract address to Dev 2 (CRE workflow Steps 9-10)"
-        );
+        console.log("2. Send contract address to Dev 2 (CRE workflow Steps 9-10)");
         console.log("3. Verify on Etherscan (if --verify flag was not used):");
         console.log(
-            "   forge verify-contract",
-            address(registry),
-            "src/AegisoeRegistry.sol:AegisoeRegistry --chain sepolia"
+            "   forge verify-contract", address(registry), "src/AegisoeRegistry.sol:AegisoeRegistry --chain sepolia"
         );
     }
 }

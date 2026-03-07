@@ -84,14 +84,8 @@ contract AegisoeRegistry {
 
     event OperatorAuthorized(address indexed operator);
     event OperatorRevoked(address indexed operator);
-    event OwnershipTransferStarted(
-        address indexed previousOwner,
-        address indexed newOwner
-    );
-    event OwnershipTransferred(
-        address indexed previousOwner,
-        address indexed newOwner
-    );
+    event OwnershipTransferStarted(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     // ── Errors ─────────────────────────────────────────────
 
@@ -174,12 +168,10 @@ contract AegisoeRegistry {
      * @param riskLevel            RiskLevel enum: MEDIUM=1, HIGH=2, CRITICAL=3
      * @param repoName             Repository identifier (bytes32, zero-padded)
      */
-    function recordIncident(
-        bytes32 secretId,
-        bytes32 incidentCommitment,
-        RiskLevel riskLevel,
-        bytes32 repoName
-    ) external onlyOperator {
+    function recordIncident(bytes32 secretId, bytes32 incidentCommitment, RiskLevel riskLevel, bytes32 repoName)
+        external
+        onlyOperator
+    {
         if (riskLevel == RiskLevel.NONE) revert InvalidRiskLevel();
 
         uint48 ts = uint48(block.timestamp);
@@ -195,14 +187,7 @@ contract AegisoeRegistry {
             })
         );
 
-        emit IncidentRecorded(
-            secretId,
-            msg.sender,
-            incidentCommitment,
-            riskLevel,
-            repoName,
-            ts
-        );
+        emit IncidentRecorded(secretId, msg.sender, incidentCommitment, riskLevel, repoName, ts);
     }
 
     /**
@@ -212,11 +197,7 @@ contract AegisoeRegistry {
      * @param oldCommitment  keccak256(oldKey + salt) — never the real key
      * @param newCommitment  keccak256(newKey + salt) — never the real key
      */
-    function recordRotation(
-        bytes32 secretId,
-        bytes32 oldCommitment,
-        bytes32 newCommitment
-    ) external onlyOperator {
+    function recordRotation(bytes32 secretId, bytes32 oldCommitment, bytes32 newCommitment) external onlyOperator {
         if (oldCommitment == newCommitment) revert CommitmentsMustDiffer();
 
         uint48 ts = uint48(block.timestamp);
@@ -233,20 +214,11 @@ contract AegisoeRegistry {
 
         _rotationHistory[secretId].push(
             RotationRecord({
-                operator: msg.sender,
-                oldCommitment: oldCommitment,
-                newCommitment: newCommitment,
-                timestamp: ts
+                operator: msg.sender, oldCommitment: oldCommitment, newCommitment: newCommitment, timestamp: ts
             })
         );
 
-        emit SecretRotated(
-            secretId,
-            msg.sender,
-            oldCommitment,
-            newCommitment,
-            ts
-        );
+        emit SecretRotated(secretId, msg.sender, oldCommitment, newCommitment, ts);
     }
 
     // ── View Functions ────────────────────────────────────
@@ -257,11 +229,11 @@ contract AegisoeRegistry {
      * @param offset    Start index (0-based)
      * @param limit     Max records to return (use 50 as default to avoid gas limit)
      */
-    function getIncidentHistory(
-        bytes32 secretId,
-        uint256 offset,
-        uint256 limit
-    ) external view returns (IncidentRecord[] memory results) {
+    function getIncidentHistory(bytes32 secretId, uint256 offset, uint256 limit)
+        external
+        view
+        returns (IncidentRecord[] memory results)
+    {
         IncidentRecord[] storage all = _incidentHistory[secretId];
         uint256 total = all.length;
         if (offset >= total) return results; // empty
@@ -271,7 +243,7 @@ contract AegisoeRegistry {
         uint256 count = end - offset;
 
         results = new IncidentRecord[](count);
-        for (uint256 i; i < count; ) {
+        for (uint256 i; i < count;) {
             results[i] = all[offset + i];
             unchecked {
                 ++i;
@@ -282,11 +254,11 @@ contract AegisoeRegistry {
     /**
      * @notice Return a paginated slice of rotation history.
      */
-    function getRotationHistory(
-        bytes32 secretId,
-        uint256 offset,
-        uint256 limit
-    ) external view returns (RotationRecord[] memory results) {
+    function getRotationHistory(bytes32 secretId, uint256 offset, uint256 limit)
+        external
+        view
+        returns (RotationRecord[] memory results)
+    {
         RotationRecord[] storage all = _rotationHistory[secretId];
         uint256 total = all.length;
         if (offset >= total) return results;
@@ -296,7 +268,7 @@ contract AegisoeRegistry {
         uint256 count = end - offset;
 
         results = new RotationRecord[](count);
-        for (uint256 i; i < count; ) {
+        for (uint256 i; i < count;) {
             results[i] = all[offset + i];
             unchecked {
                 ++i;
@@ -305,41 +277,29 @@ contract AegisoeRegistry {
     }
 
     /// @notice Get a single incident record by index.
-    function getIncident(
-        bytes32 secretId,
-        uint256 index
-    ) external view returns (IncidentRecord memory) {
+    function getIncident(bytes32 secretId, uint256 index) external view returns (IncidentRecord memory) {
         if (index >= _incidentHistory[secretId].length) revert OutOfBounds();
         return _incidentHistory[secretId][index];
     }
 
     /// @notice Get a single rotation record by index.
-    function getRotation(
-        bytes32 secretId,
-        uint256 index
-    ) external view returns (RotationRecord memory) {
+    function getRotation(bytes32 secretId, uint256 index) external view returns (RotationRecord memory) {
         if (index >= _rotationHistory[secretId].length) revert OutOfBounds();
         return _rotationHistory[secretId][index];
     }
 
     /// @notice Total number of incidents for a secretId.
-    function getIncidentCount(
-        bytes32 secretId
-    ) external view returns (uint256) {
+    function getIncidentCount(bytes32 secretId) external view returns (uint256) {
         return _incidentHistory[secretId].length;
     }
 
     /// @notice Total number of rotations for a secretId.
-    function getRotationCount(
-        bytes32 secretId
-    ) external view returns (uint256) {
+    function getRotationCount(bytes32 secretId) external view returns (uint256) {
         return _rotationHistory[secretId].length;
     }
 
     /// @notice Check if the latest incident for a secretId has been rotated.
-    function isLatestIncidentRotated(
-        bytes32 secretId
-    ) external view returns (bool) {
+    function isLatestIncidentRotated(bytes32 secretId) external view returns (bool) {
         uint256 len = _incidentHistory[secretId].length;
         if (len == 0) return false;
         return _incidentHistory[secretId][len - 1].rotated;

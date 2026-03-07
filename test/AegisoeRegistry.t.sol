@@ -18,8 +18,7 @@ contract AegisoeRegistryTest is Test {
     bytes32 public newCommitment = keccak256("new-key-salt");
     bytes32 public repoName = bytes32("payment-api");
 
-    AegisoeRegistry.RiskLevel public CRITICAL =
-        AegisoeRegistry.RiskLevel.CRITICAL;
+    AegisoeRegistry.RiskLevel public CRITICAL = AegisoeRegistry.RiskLevel.CRITICAL;
     AegisoeRegistry.RiskLevel public HIGH = AegisoeRegistry.RiskLevel.HIGH;
     AegisoeRegistry.RiskLevel public MEDIUM = AegisoeRegistry.RiskLevel.MEDIUM;
     AegisoeRegistry.RiskLevel public NONE = AegisoeRegistry.RiskLevel.NONE;
@@ -42,14 +41,8 @@ contract AegisoeRegistryTest is Test {
     );
     event OperatorAuthorized(address indexed operator);
     event OperatorRevoked(address indexed operator);
-    event OwnershipTransferStarted(
-        address indexed previousOwner,
-        address indexed newOwner
-    );
-    event OwnershipTransferred(
-        address indexed previousOwner,
-        address indexed newOwner
-    );
+    event OwnershipTransferStarted(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     function setUp() public {
         registry = new AegisoeRegistry();
@@ -150,14 +143,7 @@ contract AegisoeRegistryTest is Test {
     function test_RecordIncident_EmitsEvent() public {
         vm.prank(operator);
         vm.expectEmit(true, true, false, true);
-        emit IncidentRecorded(
-            secretId,
-            operator,
-            incidentCommit,
-            CRITICAL,
-            repoName,
-            uint48(block.timestamp)
-        );
+        emit IncidentRecorded(secretId, operator, incidentCommit, CRITICAL, repoName, uint48(block.timestamp));
         registry.recordIncident(secretId, incidentCommit, CRITICAL, repoName);
     }
 
@@ -165,8 +151,7 @@ contract AegisoeRegistryTest is Test {
         vm.prank(operator);
         registry.recordIncident(secretId, incidentCommit, CRITICAL, repoName);
 
-        AegisoeRegistry.IncidentRecord[] memory history = registry
-            .getIncidentHistory(secretId, 0, 10);
+        AegisoeRegistry.IncidentRecord[] memory history = registry.getIncidentHistory(secretId, 0, 10);
         assertEq(history.length, 1);
         assertEq(history[0].operator, operator);
         assertEq(history[0].incidentCommitment, incidentCommit);
@@ -198,13 +183,7 @@ contract AegisoeRegistryTest is Test {
         vm.startPrank(operator);
         registry.recordIncident(secretId, incidentCommit, CRITICAL, repoName);
         vm.expectEmit(true, true, false, true);
-        emit SecretRotated(
-            secretId,
-            operator,
-            oldCommitment,
-            newCommitment,
-            uint48(block.timestamp)
-        );
+        emit SecretRotated(secretId, operator, oldCommitment, newCommitment, uint48(block.timestamp));
         registry.recordRotation(secretId, oldCommitment, newCommitment);
         vm.stopPrank();
     }
@@ -215,8 +194,7 @@ contract AegisoeRegistryTest is Test {
         registry.recordRotation(secretId, oldCommitment, newCommitment);
         vm.stopPrank();
 
-        AegisoeRegistry.IncidentRecord[] memory history = registry
-            .getIncidentHistory(secretId, 0, 10);
+        AegisoeRegistry.IncidentRecord[] memory history = registry.getIncidentHistory(secretId, 0, 10);
         assertTrue(history[0].rotated);
         assertTrue(registry.isLatestIncidentRotated(secretId));
     }
@@ -239,28 +217,20 @@ contract AegisoeRegistryTest is Test {
     function test_Pagination_IncidentHistory() public {
         vm.startPrank(operator);
         for (uint256 i; i < 5; i++) {
-            registry.recordIncident(
-                secretId,
-                keccak256(abi.encode(i)),
-                CRITICAL,
-                repoName
-            );
+            registry.recordIncident(secretId, keccak256(abi.encode(i)), CRITICAL, repoName);
         }
         vm.stopPrank();
 
         // Page 1: offset=0, limit=3 → 3 results
-        AegisoeRegistry.IncidentRecord[] memory page1 = registry
-            .getIncidentHistory(secretId, 0, 3);
+        AegisoeRegistry.IncidentRecord[] memory page1 = registry.getIncidentHistory(secretId, 0, 3);
         assertEq(page1.length, 3);
 
         // Page 2: offset=3, limit=3 → 2 results (only 5 total)
-        AegisoeRegistry.IncidentRecord[] memory page2 = registry
-            .getIncidentHistory(secretId, 3, 3);
+        AegisoeRegistry.IncidentRecord[] memory page2 = registry.getIncidentHistory(secretId, 3, 3);
         assertEq(page2.length, 2);
 
         // Beyond end: offset=5 → 0 results
-        AegisoeRegistry.IncidentRecord[] memory page3 = registry
-            .getIncidentHistory(secretId, 5, 3);
+        AegisoeRegistry.IncidentRecord[] memory page3 = registry.getIncidentHistory(secretId, 5, 3);
         assertEq(page3.length, 0);
     }
 
@@ -274,8 +244,7 @@ contract AegisoeRegistryTest is Test {
         }
         vm.stopPrank();
 
-        AegisoeRegistry.RotationRecord[] memory page = registry
-            .getRotationHistory(secretId, 0, 2);
+        AegisoeRegistry.RotationRecord[] memory page = registry.getRotationHistory(secretId, 0, 2);
         assertEq(page.length, 2);
     }
 
@@ -285,10 +254,7 @@ contract AegisoeRegistryTest is Test {
         vm.prank(operator);
         registry.recordIncident(secretId, incidentCommit, CRITICAL, repoName);
 
-        AegisoeRegistry.IncidentRecord memory rec = registry.getIncident(
-            secretId,
-            0
-        );
+        AegisoeRegistry.IncidentRecord memory rec = registry.getIncident(secretId, 0);
         assertEq(rec.incidentCommitment, incidentCommit);
     }
 
@@ -328,38 +294,24 @@ contract AegisoeRegistryTest is Test {
         assertEq(registry.getRotationCount(secretId), 1);
         assertTrue(registry.isLatestIncidentRotated(secretId));
 
-        AegisoeRegistry.IncidentRecord memory inc = registry.getIncident(
-            secretId,
-            0
-        );
+        AegisoeRegistry.IncidentRecord memory inc = registry.getIncident(secretId, 0);
         assertEq(uint8(inc.riskLevel), uint8(CRITICAL));
         assertTrue(inc.rotated);
 
-        AegisoeRegistry.RotationRecord memory rot = registry.getRotation(
-            secretId,
-            0
-        );
+        AegisoeRegistry.RotationRecord memory rot = registry.getRotation(secretId, 0);
         assertEq(rot.oldCommitment, oldCommitment);
         assertEq(rot.newCommitment, newCommitment);
     }
 
     // ── Fuzz Tests ─────────────────────────────────────────
 
-    function testFuzz_RecordIncident(
-        bytes32 _secretId,
-        bytes32 _commitment,
-        bytes32 _repo
-    ) public {
+    function testFuzz_RecordIncident(bytes32 _secretId, bytes32 _commitment, bytes32 _repo) public {
         vm.prank(operator);
         registry.recordIncident(_secretId, _commitment, CRITICAL, _repo);
         assertEq(registry.getIncidentCount(_secretId), 1);
     }
 
-    function testFuzz_RecordRotation(
-        bytes32 _secretId,
-        bytes32 _old,
-        bytes32 _new
-    ) public {
+    function testFuzz_RecordRotation(bytes32 _secretId, bytes32 _old, bytes32 _new) public {
         vm.assume(_old != _new);
         vm.prank(operator);
         registry.recordRotation(_secretId, _old, _new);
