@@ -10,6 +10,8 @@ broadcast/
 
 # Docs
 docs/
+.agents/
+.github/
 
 # Dotenv file
 .env
